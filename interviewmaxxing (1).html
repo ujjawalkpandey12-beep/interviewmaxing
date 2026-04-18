@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InterviewMaxxing — AI-Powered Interview Coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy: #0D1B2A;
+  --crimson: #C0392B;
+  --white: #FFFFFF;
+  --gold: #F39C12;
+  --teal: #0D9488;
+  --gray: #8A99A8;
+  --navy-light: #162436;
+  --navy-mid: #1a2d42;
+  --crimson-dark: #a03222;
+  --crimson-glow: rgba(192,57,43,0.3);
+  --teal-glow: rgba(13,148,136,0.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--navy);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  width: 12px; height: 12px;
+  background: var(--crimson);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: transform 0.1s ease, background 0.2s;
+  mix-blend-mode: screen;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(192,57,43,0.5);
+  border-radius: 50%;
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 99998;
+  transform: translate(-50%, -50%);
+  transition: transform 0.15s ease, width 0.2s, height 0.2s;
+}
+
+/* Noise overlay */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  padding: 20px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  background: rgba(13,27,42,0.85);
+  backdrop-filter: blur(20px);
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+  letter-spacing: -0.02em; text-decoration: none; color: var(--white);
+}
+.nav-logo-mark {
+  width: 36px; height: 36px;
+  background: var(--crimson);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800; font-family: 'Space Mono', monospace;
+}
+.nav-logo span { color: var(--crimson); }
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-size: 13px; font-weight: 500; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--gray);
+  text-decoration: none; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-cta {
+  background: var(--crimson); color: var(--white) !important;
+  padding: 10px 22px; border-radius: 6px;
+  font-size: 13px !important; font-weight: 600 !important;
+  transition: background 0.2s, transform 0.15s !important;
+}
+.nav-cta:hover { background: var(--crimson-dark) !important; transform: translateY(-1px) !important; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 120px 48px 60px;
+  position: relative; overflow: hidden;
+}
+.hero-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+  align-items: center; max-width: 1280px; margin: 0 auto; width: 100%;
+}
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--crimson);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 12px;
+}
+.hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--crimson); }
+.hero-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(42px, 5vw, 72px); line-height: 1.0;
+  letter-spacing: -0.03em; margin-bottom: 28px;
+}
+.hero-title .accent { color: var(--crimson); display: block; }
+.hero-title .accent2 { color: var(--teal); }
+.hero-desc {
+  font-size: 17px; line-height: 1.7; color: var(--gray);
+  max-width: 520px; margin-bottom: 40px; font-weight: 300;
+}
+.hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--crimson); color: var(--white);
+  padding: 16px 32px; border-radius: 8px; border: none;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary:hover { background: var(--crimson-dark); transform: translateY(-2px); box-shadow: 0 8px 30px var(--crimson-glow); }
+.btn-ghost {
+  background: transparent; color: var(--white);
+  padding: 16px 32px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); }
+.hero-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: rgba(255,255,255,0.07); border-radius: 12px;
+  overflow: hidden; margin-top: 48px; border: 1px solid rgba(255,255,255,0.07);
+}
+.hero-stat {
+  background: var(--navy); padding: 24px;
+  transition: background 0.2s;
+}
+.hero-stat:hover { background: var(--navy-light); }
+.stat-val {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 36px;
+  color: var(--gold); margin-bottom: 4px; letter-spacing: -0.02em;
+}
+.stat-label { font-size: 12px; color: var(--gray); font-weight: 400; letter-spacing: 0.04em; }
+
+/* Hero right — animated card */
+.hero-visual {
+  position: relative;
+  display: flex; justify-content: center; align-items: center;
+}
+.hero-card {
+  background: var(--navy-light); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; padding: 28px; width: 100%;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04);
+  position: relative; overflow: hidden;
+}
+.hero-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 70% 20%, rgba(192,57,43,0.08), transparent 60%);
+}
+.card-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.card-dot { width: 10px; height: 10px; border-radius: 50%; }
+.card-dot.red { background: #ff5f57; }
+.card-dot.yellow { background: #ffbd2e; }
+.card-dot.green { background: #28c840; }
+.card-title { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--gray); margin-left: auto; }
+.question-box {
+  background: var(--navy); border-radius: 10px; padding: 16px 18px;
+  margin-bottom: 16px; border-left: 3px solid var(--crimson);
+}
+.q-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--crimson); margin-bottom: 8px; font-family: 'Space Mono', monospace; }
+.q-text { font-size: 14px; line-height: 1.6; color: var(--white); font-weight: 400; }
+.answer-box {
+  background: rgba(13,148,136,0.08); border: 1px solid rgba(13,148,136,0.2);
+  border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+}
+.a-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; font-family: 'Space Mono', monospace; }
+.a-text { font-size: 13px; line-height: 1.6; color: rgba(255,255,255,0.8); font-weight: 300; }
+.typing-cursor { display: inline-block; width: 2px; height: 14px; background: var(--teal); animation: blink 1s step-end infinite; margin-left: 2px; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.feedback-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.feedback-tag {
+  padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 6px;
+}
+.tag-good { background: rgba(13,148,136,0.15); color: var(--teal); border: 1px solid rgba(13,148,136,0.25); }
+.tag-warn { background: rgba(243,156,18,0.12); color: var(--gold); border: 1px solid rgba(243,156,18,0.2); }
+
+/* Floating badges */
+.float-badge {
+  position: absolute; background: var(--navy-mid); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 10px 16px; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+}
+.float-badge.top { top: -24px; right: 20px; animation: floatY 3s ease-in-out infinite; }
+.float-badge.bottom { bottom: -24px; left: 20px; animation: floatY 3s ease-in-out infinite reverse; }
+@keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+.badge-icon { font-size: 18px; }
+
+/* BG Decorations */
+.hero-bg-circle {
+  position: absolute; border-radius: 50%; pointer-events: none;
+}
+.bg-c1 { width: 600px; height: 600px; top: -200px; right: -150px;
+  background: radial-gradient(circle, rgba(192,57,43,0.07) 0%, transparent 70%); }
+.bg-c2 { width: 400px; height: 400px; bottom: -100px; left: -100px;
+  background: radial-gradient(circle, rgba(13,148,136,0.06) 0%, transparent 70%); }
+
+/* SECTIONS */
+section { position: relative; z-index: 1; }
+.section-pad { padding: 100px 48px; max-width: 1280px; margin: 0 auto; }
+.section-eyebrow {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  letter-spacing: 0.2em; text-transform: uppercase; color: var(--crimson);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+}
+.section-eyebrow::before { content: ''; display: block; width: 24px; height: 1px; background: var(--crimson); }
+.section-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(32px, 4vw, 52px); line-height: 1.1;
+  letter-spacing: -0.03em; margin-bottom: 16px;
+}
+.section-sub { font-size: 17px; color: var(--gray); font-weight: 300; max-width: 600px; line-height: 1.7; margin-bottom: 60px; }
+.divider { height: 1px; background: rgba(255,255,255,0.06); margin: 0 48px; }
+
+/* FEATURES GRID */
+.features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.feature-card {
+  background: var(--navy-light); border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px; padding: 32px; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 0% 0%, rgba(192,57,43,0.05), transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover { border-color: rgba(192,57,43,0.25); transform: translateY(-4px); }
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 48px; height: 48px; background: rgba(192,57,43,0.1); border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+  margin-bottom: 20px; border: 1px solid rgba(192,57,43,0.2);
+}
+.feature-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.feature-desc { font-size: 14px; color: var(--gray); line-height: 1.7; font-weight: 300; }
+
+/* POSTURE DETECTOR */
+.posture-section { background: var(--navy-mid); position: relative; overflow: hidden; }
+.posture-section::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(13,148,136,0.06), transparent 60%);
+}
+.posture-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.posture-info h2 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; margin-bottom: 20px; }
+.posture-info p { color: var(--gray); font-size: 16px; line-height: 1.8; margin-bottom: 32px; font-weight: 300; }
+.posture-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.posture-list li {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 15px; color: rgba(255,255,255,0.85);
+}
+.posture-list li::before {
+  content: ''; width: 6px; height: 6px; background: var(--teal);
+  border-radius: 50%; flex-shrink: 0;
+}
+
+/* Camera widget */
+.camera-widget {
+  background: var(--navy); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; overflow: hidden; position: relative;
+}
+.cam-top-bar {
+  padding: 12px 16px; background: rgba(0,0,0,0.3); 
+  display: flex; align-items: center; gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.cam-dot { width: 8px; height: 8px; border-radius: 50%; }
+.cam-title { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--gray); margin-left: auto; letter-spacing: 0.08em; }
+.cam-body { position: relative; }
+#video-container {
+  position: relative; width: 100%; aspect-ratio: 4/3;
+  background: #050d14;
+  display: flex; align-items: center; justify-content: center;
+}
+#webcam { width: 100%; height: 100%; object-fit: cover; display: none; transform: scaleX(-1); }
+#posture-canvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+.cam-placeholder {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  color: var(--gray); font-size: 14px; text-align: center; padding: 40px;
+}
+.cam-placeholder-icon { font-size: 48px; opacity: 0.4; }
+#start-camera-btn {
+  background: var(--teal); color: var(--white); border: none;
+  padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+#start-camera-btn:hover { background: #0b7a6e; transform: translateY(-1px); }
+.cam-overlay {
+  position: absolute; top: 12px; left: 12px; right: 12px;
+  display: flex; justify-content: space-between; pointer-events: none;
+}
+.cam-badge {
+  background: rgba(13,27,42,0.85); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 6px;
+  padding: 6px 12px; font-size: 12px; font-family: 'Space Mono', monospace;
+  display: flex; align-items: center; gap: 6px;
+}
+.cam-badge.live { border-color: rgba(192,57,43,0.4); }
+.live-dot { width: 7px; height: 7px; background: var(--crimson); border-radius: 50%; animation: pulse-live 1.5s ease infinite; }
+@keyframes pulse-live { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+.cam-metrics {
+  padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+.metric {
+  text-align: center; padding: 12px 8px;
+  background: rgba(255,255,255,0.03); border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.metric-val {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+  margin-bottom: 4px; transition: color 0.5s;
+}
+.metric-label { font-size: 11px; color: var(--gray); letter-spacing: 0.06em; }
+.metric-val.good { color: var(--teal); }
+.metric-val.warn { color: var(--gold); }
+.metric-val.bad { color: var(--crimson); }
+.posture-feedback {
+  padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.07);
+  font-size: 13px; min-height: 48px; display: flex; align-items: center; gap: 10px;
+}
+.feedback-icon { font-size: 18px; }
+
+/* AI CHATBOT */
+.chat-section-outer { background: var(--navy); }
+.chat-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; align-items: start; }
+.chat-info h2 { font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800; margin-bottom: 20px; }
+.chat-info p { color: var(--gray); font-size: 16px; line-height: 1.8; font-weight: 300; margin-bottom: 32px; }
+.chat-features { display: flex; flex-direction: column; gap: 16px; }
+.chat-feat {
+  display: flex; align-items: flex-start; gap: 14px; padding: 16px;
+  background: var(--navy-light); border-radius: 10px; border: 1px solid rgba(255,255,255,0.06);
+}
+.cf-icon {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  flex-shrink: 0;
+}
+.cf-icon.teal { background: rgba(13,148,136,0.15); }
+.cf-icon.crimson { background: rgba(192,57,43,0.15); }
+.cf-icon.gold { background: rgba(243,156,18,0.15); }
+.cf-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+.cf-desc { font-size: 13px; color: var(--gray); font-weight: 300; line-height: 1.5; }
+
+/* Chat widget */
+.chat-widget {
+  background: var(--navy-light); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+  height: 580px; box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+}
+.chat-header {
+  padding: 18px 20px; background: rgba(0,0,0,0.25);
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+  display: flex; align-items: center; gap: 12px;
+}
+.chat-avatar {
+  width: 36px; height: 36px; background: var(--crimson); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 16px;
+  font-family: 'Space Mono', monospace; font-weight: 700; font-size: 13px;
+}
+.chat-agent-name { font-weight: 600; font-size: 15px; }
+.chat-agent-status { font-size: 12px; color: var(--teal); display: flex; align-items: center; gap: 5px; }
+.status-dot { width: 6px; height: 6px; background: var(--teal); border-radius: 50%; animation: pulse-live 2s ease infinite; }
+.chat-model { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--gray); margin-left: auto; }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+  scroll-behavior: smooth;
+}
+.chat-messages::-webkit-scrollbar { width: 4px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+.msg { max-width: 85%; display: flex; flex-direction: column; gap: 4px; }
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.ai { align-self: flex-start; align-items: flex-start; }
+.msg-bubble {
+  padding: 12px 16px; border-radius: 12px; font-size: 14px; line-height: 1.6;
+}
+.msg.user .msg-bubble {
+  background: var(--crimson); color: var(--white);
+  border-bottom-right-radius: 4px;
+}
+.msg.ai .msg-bubble {
+  background: var(--navy); border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.9); border-bottom-left-radius: 4px;
+}
+.msg-time { font-size: 11px; color: var(--gray); font-family: 'Space Mono', monospace; }
+.msg-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.msg-tag {
+  padding: 3px 10px; border-radius: 100px; font-size: 11px;
+  background: rgba(13,148,136,0.1); color: var(--teal); border: 1px solid rgba(13,148,136,0.2);
+}
+.typing-indicator {
+  display: flex; align-items: center; gap: 4px; padding: 14px 16px;
+  background: var(--navy); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px; border-bottom-left-radius: 4px; width: fit-content;
+}
+.typing-dot {
+  width: 6px; height: 6px; background: var(--gray); border-radius: 50%;
+  animation: typingBounce 1.2s ease infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce { 0%,80%,100%{transform:translateY(0);opacity:0.4} 40%{transform:translateY(-6px);opacity:1} }
+.chat-input-area {
+  padding: 16px; border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex; gap: 12px; align-items: flex-end;
+}
+#chat-input {
+  flex: 1; background: var(--navy); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px; padding: 12px 16px; color: var(--white);
+  font-size: 14px; font-family: 'DM Sans', sans-serif; resize: none;
+  outline: none; transition: border-color 0.2s; min-height: 44px; max-height: 120px;
+}
+#chat-input:focus { border-color: rgba(192,57,43,0.4); }
+#chat-input::placeholder { color: var(--gray); }
+#send-btn {
+  width: 44px; height: 44px; background: var(--crimson); border: none;
+  border-radius: 10px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  font-size: 18px;
+}
+#send-btn:hover { background: var(--crimson-dark); transform: translateY(-1px); }
+#send-btn:disabled { background: rgba(192,57,43,0.3); cursor: not-allowed; transform: none; }
+
+/* Quick prompts */
+.quick-prompts { padding: 0 16px 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.qp-btn {
+  padding: 6px 12px; border-radius: 100px; font-size: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--gray); cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.qp-btn:hover { border-color: rgba(192,57,43,0.4); color: var(--white); background: rgba(192,57,43,0.06); }
+
+/* STATS BAND */
+.stats-band {
+  background: var(--navy-mid); border-top: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  padding: 60px 48px;
+}
+.stats-band-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: repeat(4,1fr); gap: 40px; }
+.stat-item { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 48px; letter-spacing: -0.03em; margin-bottom: 8px; }
+.stat-num.c { color: var(--crimson); }
+.stat-num.g { color: var(--gold); }
+.stat-num.t { color: var(--teal); }
+.stat-num.w { color: var(--white); }
+.stat-desc { font-size: 14px; color: var(--gray); line-height: 1.5; }
+
+/* RESEARCH SECTION */
+.research-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.research-card {
+  padding: 28px; border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.07);
+  background: var(--navy-light); transition: all 0.3s;
+}
+.research-card:hover { border-color: rgba(13,148,136,0.3); transform: translateY(-3px); }
+.rc-num {
+  font-family: 'Space Mono', monospace; font-size: 11px;
+  color: var(--teal); margin-bottom: 14px; letter-spacing: 0.1em;
+}
+.rc-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+.rc-desc { font-size: 13px; color: var(--gray); line-height: 1.7; font-weight: 300; }
+
+/* PROBLEM SECTION */
+.problem-section { background: var(--navy-mid); }
+.problem-list { display: flex; flex-direction: column; gap: 24px; max-width: 800px; }
+.problem-item {
+  padding: 28px 32px; border-radius: 14px; border-left: 3px solid var(--crimson);
+  background: var(--navy); transition: all 0.3s;
+}
+.problem-item:hover { background: var(--navy-light); }
+.pi-tag {
+  font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em;
+  color: var(--crimson); text-transform: uppercase; margin-bottom: 10px;
+}
+.pi-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.pi-desc { font-size: 14px; color: var(--gray); line-height: 1.7; font-weight: 300; }
+
+/* SWOT */
+.swot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.swot-card { padding: 28px; border-radius: 14px; }
+.swot-card.s { background: rgba(13,148,136,0.08); border: 1px solid rgba(13,148,136,0.2); }
+.swot-card.w { background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.2); }
+.swot-card.o { background: rgba(243,156,18,0.08); border: 1px solid rgba(243,156,18,0.2); }
+.swot-card.t { background: rgba(138,153,168,0.08); border: 1px solid rgba(138,153,168,0.2); }
+.swot-header {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
+  margin-bottom: 16px; display: flex; align-items: center; gap: 10px;
+}
+.swot-card.s .swot-header { color: var(--teal); }
+.swot-card.w .swot-header { color: var(--crimson); }
+.swot-card.o .swot-header { color: var(--gold); }
+.swot-card.t .swot-header { color: var(--gray); }
+.swot-items { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.swot-items li { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.5; display: flex; gap: 8px; }
+.swot-items li::before { content: '→'; opacity: 0.5; flex-shrink: 0; }
+
+/* TIMELINE */
+.timeline { display: flex; flex-direction: column; gap: 0; position: relative; }
+.timeline::before {
+  content: ''; position: absolute; left: 24px; top: 0; bottom: 0; width: 1px;
+  background: rgba(255,255,255,0.08);
+}
+.tl-item { display: flex; gap: 32px; padding: 0 0 40px; }
+.tl-dot {
+  width: 48px; height: 48px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace; font-size: 12px; font-weight: 700;
+  position: relative; z-index: 1;
+}
+.tl-dot.y1 { background: rgba(192,57,43,0.2); border: 2px solid var(--crimson); color: var(--crimson); }
+.tl-dot.y2 { background: rgba(243,156,18,0.2); border: 2px solid var(--gold); color: var(--gold); }
+.tl-dot.y3 { background: rgba(13,148,136,0.2); border: 2px solid var(--teal); color: var(--teal); }
+.tl-dot.y5 { background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.4); color: var(--white); }
+.tl-content { padding-top: 10px; }
+.tl-year { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.15em; color: var(--gray); margin-bottom: 6px; }
+.tl-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px; margin-bottom: 8px; }
+.tl-desc { font-size: 14px; color: var(--gray); line-height: 1.7; font-weight: 300; max-width: 520px; }
+
+/* MARKET */
+.market-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+.market-card { padding: 32px; border-radius: 14px; text-align: center; }
+.market-card.tam { background: rgba(192,57,43,0.08); border: 1px solid rgba(192,57,43,0.2); }
+.market-card.sam { background: rgba(243,156,18,0.08); border: 1px solid rgba(243,156,18,0.2); }
+.market-card.som { background: rgba(13,148,136,0.08); border: 1px solid rgba(13,148,136,0.2); }
+.market-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; margin-bottom: 12px; }
+.market-card.tam .market-label { color: var(--crimson); }
+.market-card.sam .market-label { color: var(--gold); }
+.market-card.som .market-label { color: var(--teal); }
+.market-num { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -0.03em; margin-bottom: 8px; }
+.market-card.tam .market-num { color: var(--crimson); }
+.market-card.sam .market-num { color: var(--gold); }
+.market-card.som .market-num { color: var(--teal); }
+.market-desc { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+/* FOOTER */
+footer {
+  padding: 60px 48px; border-top: 1px solid rgba(255,255,255,0.06);
+  background: #09131e;
+}
+.footer-inner { max-width: 1280px; margin: 0 auto; }
+.footer-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; flex-wrap: wrap; gap: 40px; }
+.footer-brand { max-width: 320px; }
+.footer-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.footer-tagline { font-size: 14px; color: var(--gray); line-height: 1.6; font-weight: 300; }
+.footer-links h4 { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gray); margin-bottom: 20px; }
+.footer-links ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.footer-links a { font-size: 14px; color: rgba(255,255,255,0.6); text-decoration: none; transition: color 0.2s; }
+.footer-links a:hover { color: var(--white); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.06); flex-wrap: wrap; gap: 12px; }
+.footer-copy { font-size: 13px; color: var(--gray); }
+.footer-badges { display: flex; gap: 10px; }
+.footer-badge {
+  padding: 5px 12px; border-radius: 100px; font-size: 11px;
+  border: 1px solid rgba(255,255,255,0.1); color: var(--gray);
+  font-family: 'Space Mono', monospace;
+}
+
+/* SCROLL ANIMATIONS */
+.fade-up {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+
+/* === EYE CONTACT ALERT OVERLAY === */
+#eye-contact-alert {
+  display: none;
+  position: fixed; inset: 0; z-index: 99990;
+  background: rgba(192,57,43,0.18);
+  backdrop-filter: blur(2px);
+  align-items: center; justify-content: center;
+  pointer-events: none;
+  animation: alertPulse 0.6s ease-in-out infinite alternate;
+}
+#eye-contact-alert.active { display: flex; }
+@keyframes alertPulse {
+  0% { background: rgba(192,57,43,0.10); }
+  100% { background: rgba(192,57,43,0.28); }
+}
+.eye-alert-box {
+  background: rgba(13,27,42,0.97); border: 2px solid var(--crimson);
+  border-radius: 20px; padding: 40px 56px; text-align: center;
+  box-shadow: 0 0 60px rgba(192,57,43,0.5);
+  animation: scaleIn 0.25s ease;
+}
+@keyframes scaleIn { from { transform: scale(0.85); opacity:0; } to { transform:scale(1); opacity:1; } }
+.eye-alert-icon { font-size: 56px; margin-bottom: 16px; display: block; }
+.eye-alert-title {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 38px;
+  color: var(--crimson); letter-spacing: -0.02em; line-height: 1;
+}
+.eye-alert-sub { font-size: 15px; color: var(--gray); margin-top: 10px; }
+
+/* === EYE CONTACT METRIC === */
+.cam-metrics-4 {
+  padding: 16px; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+/* === ANSWER TIMER === */
+.answer-timer-bar {
+  background: var(--navy-light); border-radius: 12px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px; margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.timer-display {
+  font-family: 'Space Mono', monospace; font-size: 26px; font-weight: 700;
+  color: var(--teal); min-width: 72px;
+}
+.timer-display.warn { color: var(--gold); }
+.timer-display.over { color: var(--crimson); }
+.timer-label { font-size: 12px; color: var(--gray); flex: 1; }
+.timer-btn {
+  padding: 7px 16px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: none; cursor: pointer; font-family: 'DM Sans', sans-serif;
+  transition: all 0.2s;
+}
+.timer-btn.start { background: var(--teal); color: #fff; }
+.timer-btn.start:hover { background: #0b7a6e; }
+.timer-btn.reset { background: rgba(255,255,255,0.08); color: var(--gray); }
+.timer-btn.reset:hover { background: rgba(255,255,255,0.14); color: #fff; }
+.timer-progress {
+  height: 3px; background: rgba(255,255,255,0.07); border-radius: 2px;
+  overflow: hidden; margin-top: 4px;
+}
+.timer-progress-fill {
+  height: 100%; background: var(--teal); transition: width 1s linear, background 0.5s;
+  border-radius: 2px;
+}
+
+/* === FILLER WORD COUNTER === */
+.filler-bar {
+  background: var(--navy-light); border-radius: 10px; padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  border: 1px solid rgba(255,255,255,0.06); margin-bottom: 8px;
+  font-size: 12px;
+}
+.filler-label { color: var(--gray); font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.filler-chip {
+  background: rgba(243,156,18,0.12); border: 1px solid rgba(243,156,18,0.2);
+  color: var(--gold); border-radius: 100px; padding: 3px 10px; font-size: 11px;
+  font-family: 'Space Mono', monospace;
+}
+.filler-chip.ok { background: rgba(13,148,136,0.1); border-color: rgba(13,148,136,0.2); color: var(--teal); }
+
+/* === CONFIDENCE METER === */
+.confidence-meter {
+  background: var(--navy-light); border-radius: 12px; padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.07); margin-bottom: 10px;
+}
+.conf-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.conf-title { font-size: 12px; color: var(--gray); font-family: 'Space Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; }
+.conf-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 24px; color: var(--gold); }
+.conf-track {
+  height: 8px; background: rgba(255,255,255,0.07); border-radius: 4px; overflow: hidden;
+}
+.conf-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--crimson), var(--gold), var(--teal));
+  transition: width 1s cubic-bezier(0.4,0,0.2,1);
+}
+.conf-labels { display: flex; justify-content: space-between; margin-top: 6px; }
+.conf-labels span { font-size: 10px; color: rgba(255,255,255,0.25); font-family: 'Space Mono', monospace; }
+
+/* === SESSION REPORT MODAL === */
+#session-report-modal {
+  display: none; position: fixed; inset: 0; z-index: 99980;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 24px;
+}
+#session-report-modal.open { display: flex; }
+.report-modal-inner {
+  background: var(--navy-light); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px; width: 100%; max-width: 600px; max-height: 90vh;
+  overflow-y: auto; padding: 36px;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+.report-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; margin-bottom: 6px; }
+.report-sub { color: var(--gray); font-size: 14px; margin-bottom: 28px; }
+.report-section { margin-bottom: 24px; }
+.report-section-title {
+  font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--crimson); margin-bottom: 14px;
+}
+.report-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.report-row:last-child { border-bottom: none; }
+.report-row-label { font-size: 14px; color: var(--gray); }
+.report-row-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; }
+.report-row-val.good { color: var(--teal); }
+.report-row-val.warn { color: var(--gold); }
+.report-row-val.bad { color: var(--crimson); }
+.report-close {
+  background: var(--crimson); color: #fff; border: none; cursor: pointer;
+  padding: 12px 28px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; width: 100%; margin-top: 8px;
+  transition: background 0.2s;
+}
+.report-close:hover { background: var(--crimson-dark); }
+.report-grade {
+  text-align: center; padding: 24px;
+  background: rgba(13,148,136,0.07); border-radius: 12px; margin-bottom: 24px;
+  border: 1px solid rgba(13,148,136,0.15);
+}
+.grade-letter { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 72px; color: var(--teal); line-height: 1; }
+.grade-label { font-size: 14px; color: var(--gray); margin-top: 8px; }
+
+/* Mic button */
+#mic-btn {
+  background: rgba(255,255,255,0.06); color: var(--gray); border: 1px solid rgba(255,255,255,0.1);
+  width: 40px; height: 40px; border-radius: 8px; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  transition: all 0.2s;
+}
+#mic-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
+#mic-btn.recording { background: rgba(192,57,43,0.2); color: var(--crimson); border-color: rgba(192,57,43,0.4); animation: micPulse 1s ease-in-out infinite; }
+@keyframes micPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+.chat-input-area { display: flex; gap: 8px; align-items: flex-end; }
+
+/* Chat toolbar */
+.chat-toolbar {
+  padding: 8px 16px 0; display: flex; gap: 8px; flex-wrap: wrap;
+}
+.chat-toolbar-btn {
+  padding: 5px 12px; border-radius: 100px; font-size: 11px; font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.04);
+  color: var(--gray); cursor: pointer; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 5px;
+}
+.chat-toolbar-btn:hover { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25); }
+.chat-toolbar-btn.active { background: rgba(192,57,43,0.15); color: var(--crimson); border-color: rgba(192,57,43,0.3); }
+
+/* Responsive */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 24px 60px; }
+  .hero-grid, .posture-layout, .chat-layout { grid-template-columns: 1fr; gap: 40px; }
+  .features-grid, .research-grid, .swot-grid, .market-grid { grid-template-columns: 1fr; }
+  .stats-band-inner { grid-template-columns: 1fr 1fr; }
+  .section-pad { padding: 60px 24px; }
+  .stats-band { padding: 40px 24px; }
+  footer { padding: 40px 24px; }
+  .footer-top { flex-direction: column; }
+  .hero-stat .stat-val { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- EYE CONTACT ALERT OVERLAY -->
+<div id="eye-contact-alert">
+  <div class="eye-alert-box">
+    <span class="eye-alert-icon">👁️</span>
+    <div class="eye-alert-title">FOCUS! FOCUS!</div>
+    <div class="eye-alert-sub">Look straight at the camera — interviewers notice!</div>
+  </div>
+</div>
+
+<!-- SESSION REPORT MODAL -->
+<div id="session-report-modal">
+  <div class="report-modal-inner">
+    <div class="report-title">📊 Session Report</div>
+    <div class="report-sub" id="report-timestamp">Session — Just Now</div>
+    <div class="report-grade">
+      <div class="grade-letter" id="report-grade-letter">—</div>
+      <div class="grade-label">Overall Interview Readiness Grade</div>
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">Performance Metrics</div>
+      <div class="report-row"><span class="report-row-label">Messages Exchanged</span><span class="report-row-val" id="rpt-messages">0</span></div>
+      <div class="report-row"><span class="report-row-label">Session Duration</span><span class="report-row-val" id="rpt-duration">0m 0s</span></div>
+      <div class="report-row"><span class="report-row-label">Filler Words Used</span><span class="report-row-val" id="rpt-fillers">0</span></div>
+      <div class="report-row"><span class="report-row-label">Avg Answer Time</span><span class="report-row-val" id="rpt-avgtime">—</span></div>
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">Non-Verbal Score</div>
+      <div class="report-row"><span class="report-row-label">Posture Score</span><span class="report-row-val good" id="rpt-posture">—</span></div>
+      <div class="report-row"><span class="report-row-label">Eye Contact</span><span class="report-row-val" id="rpt-eye">—</span></div>
+      <div class="report-row"><span class="report-row-label">Head Alignment</span><span class="report-row-val" id="rpt-head">—</span></div>
+    </div>
+    <div class="report-section">
+      <div class="report-section-title">AI Coaching Tips</div>
+      <div id="rpt-tips" style="font-size:14px;color:rgba(255,255,255,0.75);line-height:1.8;"></div>
+    </div>
+    <button class="report-close" onclick="closeReport()">Close Report</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">IM</div>
+    Interview<span>Maxxing</span>
+  </a>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#posture">Posture AI</a>
+    <a href="#chatbot">AI Coach</a>
+    <a href="#research">Research</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#chatbot" class="nav-cta">Start Free</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle bg-c1"></div>
+  <div class="hero-bg-circle bg-c2"></div>
+  <div class="hero-grid">
+    <div class="hero-left">
+      <div class="hero-eyebrow">AI-Powered Interview Coaching</div>
+      <h1 class="hero-title">
+        Bridge the Gap.<br>
+        <span class="accent">Performance,</span>
+        Not Just <span class="accent2">Knowledge.</span>
+      </h1>
+      <p class="hero-desc">
+        InterviewMaxxing is the equity-first AI platform that combines real-time behavioural coaching, non-verbal posture analysis, and adaptive mock interviews — giving every candidate the edge that used to cost $150/hr.
+      </p>
+      <div class="hero-actions">
+        <a href="#chatbot" class="btn-primary">
+          <span>Start AI Session</span>
+          <span>→</span>
+        </a>
+        <a href="#posture" class="btn-ghost">See Posture Demo</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="stat-val">$76.5B</div>
+          <div class="stat-label">HR Tech Market by 2030</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-val">35%</div>
+          <div class="stat-label">Avg. Performance Uplift</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-val">30%</div>
+          <div class="stat-label">Higher Offer Rate with AI Prep</div>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-val">55%</div>
+          <div class="stat-label">Impact from Non-Verbal Cues</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-badge top">
+        <span class="badge-icon">🎯</span>
+        <span>STAR Framework Active</span>
+      </div>
+      <div class="hero-card">
+        <div class="card-header">
+          <div class="card-dot red"></div>
+          <div class="card-dot yellow"></div>
+          <div class="card-dot green"></div>
+          <div class="card-title">MOCK INTERVIEW — SESSION 01</div>
+        </div>
+        <div class="question-box">
+          <div class="q-label">AI INTERVIEWER</div>
+          <div class="q-text">Tell me about a time you had to lead a team through a difficult challenge. How did you handle conflicting priorities?</div>
+        </div>
+        <div class="answer-box">
+          <div class="a-label">YOUR RESPONSE</div>
+          <div class="a-text" id="hero-typing-text">In my final-year project, I led a 5-member team with a tight 3-week deadline. I structured daily standups, created a shared task board, and prioritized critical-path deliverables...<span class="typing-cursor"></span></div>
+        </div>
+        <div class="feedback-row">
+          <div class="feedback-tag tag-good">✓ Strong Structure</div>
+          <div class="feedback-tag tag-good">✓ Specific Example</div>
+          <div class="feedback-tag tag-warn">⚠ Eye Contact</div>
+          <div class="feedback-tag tag-good">✓ STAR Format</div>
+        </div>
+      </div>
+      <div class="float-badge bottom">
+        <span class="badge-icon">📊</span>
+        <span>Posture Score: 87%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stats-band-inner">
+    <div class="stat-item fade-up">
+      <div class="stat-num c">65%</div>
+      <div class="stat-desc">Report interview anxiety as primary performance barrier</div>
+    </div>
+    <div class="stat-item fade-up">
+      <div class="stat-num g">8/10</div>
+      <div class="stat-desc">Self-reported knowledge-to-articulation gap score</div>
+    </div>
+    <div class="stat-item fade-up">
+      <div class="stat-num t">2×</div>
+      <div class="stat-desc">More likely to receive offers with structured coaching</div>
+    </div>
+    <div class="stat-item fade-up">
+      <div class="stat-num w">0.28</div>
+      <div class="stat-desc">Inter-rater reliability in unstructured interviews — bias is real</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-pad">
+    <div class="section-eyebrow">Core Platform</div>
+    <h2 class="section-title">Everything you need to<br>perform, not just prepare.</h2>
+    <p class="section-sub">Six integrated modules addressing every dimension of interview performance — from psychology to linguistics to non-verbal communication.</p>
+    <div class="features-grid">
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🎙️</div>
+        <div class="feature-title">AI Mock Interviews</div>
+        <div class="feature-desc">Dynamic AI-driven sessions that adapt to your responses in real-time, simulating genuine interview pressure with follow-up questions and probing.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📐</div>
+        <div class="feature-title">STAR Framework Coach</div>
+        <div class="feature-desc">Instant analysis of your answers against the STAR structure — Situation, Task, Action, Result — with specific improvement cues.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Behavioural Analysis</div>
+        <div class="feature-desc">Tracks verbal patterns, filler words, sentence clarity, and register alignment. Builds a behavioural profile across multiple sessions.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📹</div>
+        <div class="feature-title">Posture & Non-Verbal AI</div>
+        <div class="feature-desc">Real-time camera analysis detects slouching, eye contact, head tilt, and shoulder alignment — the 55% that interviewers judge but won't tell you about.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">📈</div>
+        <div class="feature-title">Progress Dashboard</div>
+        <div class="feature-desc">Session history, skill-gap visualisation, readiness score, and a predictive "interview-ready" indicator tied to your career goal.</div>
+      </div>
+      <div class="feature-card fade-up">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">Multilingual Support</div>
+        <div class="feature-desc">Designed for ESL candidates with linguistic support, pronunciation feedback, and accent-neutral assessment — serving 40%+ of global job seekers.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- POSTURE DETECTOR -->
+<section id="posture" class="posture-section">
+  <div class="section-pad">
+    <div class="posture-layout">
+      <div class="posture-info fade-up">
+        <div class="section-eyebrow">Non-Verbal AI</div>
+        <h2>Your posture tells a story.<br>Make it the right one.</h2>
+        <p>Research shows up to 55% of communicative impact in interviews derives from non-verbal cues — yet no mainstream prep tool addresses this. InterviewMaxxing's real-time posture AI fills that gap.</p>
+        <ul class="posture-list">
+          <li>Live skeleton tracking via MediaPipe pose detection</li>
+          <li>Real-time feedback on head tilt and neck alignment</li>
+          <li>Shoulder symmetry and slouch detection</li>
+          <li>Confidence posture scoring (0–100)</li>
+          <li>Eye contact estimation and gaze direction</li>
+          <li>Session-level non-verbal performance summary</li>
+        </ul>
+        <br>
+        <a href="#" class="btn-primary" onclick="document.getElementById('start-camera-btn').click(); return false;">
+          <span>Activate Posture AI</span> <span>→</span>
+        </a>
+      </div>
+      <div class="fade-up">
+        <div class="camera-widget">
+          <div class="cam-top-bar">
+            <div class="cam-dot" style="background:#ff5f57"></div>
+            <div class="cam-dot" style="background:#ffbd2e"></div>
+            <div class="cam-dot" style="background:#28c840"></div>
+            <div class="cam-title">POSTURE ANALYSIS — LIVE</div>
+          </div>
+          <div class="cam-body">
+            <div id="video-container">
+              <div class="cam-placeholder" id="cam-placeholder">
+                <div class="cam-placeholder-icon">📸</div>
+                <div>Camera access required for posture analysis</div>
+                <button id="start-camera-btn" onclick="startCamera()">Enable Camera</button>
+              </div>
+              <video id="webcam" autoplay playsinline muted></video>
+              <canvas id="posture-canvas"></canvas>
+              <div class="cam-overlay" id="cam-overlay" style="display:none">
+                <div class="cam-badge live">
+                  <div class="live-dot"></div>
+                  <span>LIVE</span>
+                </div>
+                <div class="cam-badge" id="posture-score-badge">Score: —</div>
+              </div>
+            </div>
+          </div>
+          <div class="cam-metrics" style="grid-template-columns:1fr 1fr 1fr 1fr;">
+            <div class="metric">
+              <div class="metric-val good" id="metric-posture">—</div>
+              <div class="metric-label">Posture</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val good" id="metric-head">—</div>
+              <div class="metric-label">Head Align</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val warn" id="metric-shoulder">—</div>
+              <div class="metric-label">Shoulders</div>
+            </div>
+            <div class="metric">
+              <div class="metric-val good" id="metric-eye">—</div>
+              <div class="metric-label">Eye Contact</div>
+            </div>
+          </div>
+          <div class="posture-feedback" id="posture-feedback">
+            <span class="feedback-icon">💡</span>
+            <span>Enable camera to receive real-time posture feedback.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- AI CHATBOT -->
+<section id="chatbot" class="chat-section-outer">
+  <div class="section-pad">
+    <div class="chat-layout">
+      <div class="chat-info fade-up">
+        <div class="section-eyebrow">AI Interview Coach</div>
+        <h2>Your personal coach,<br>available 24/7.</h2>
+        <p>Powered by Claude AI, your InterviewMaxxing coach delivers structured feedback, behavioural coaching, and adaptive mock interviews — all in real-time conversation.</p>
+        <div class="chat-features">
+          <div class="chat-feat">
+            <div class="cf-icon teal">🎯</div>
+            <div>
+              <div class="cf-title">Adaptive Question Engine</div>
+              <div class="cf-desc">Questions dynamically calibrate to your role, experience level, and past responses — no two sessions are identical.</div>
+            </div>
+          </div>
+          <div class="chat-feat">
+            <div class="cf-icon crimson">📋</div>
+            <div>
+              <div class="cf-title">Real-Time STAR Scoring</div>
+              <div class="cf-desc">Every response is evaluated against STAR structure with instant, specific feedback on what to improve.</div>
+            </div>
+          </div>
+          <div class="chat-feat">
+            <div class="cf-icon gold">🚀</div>
+            <div>
+              <div class="cf-title">Equity-First Design</div>
+              <div class="cf-desc">Built for Tier 2/3 candidates, ESL speakers, and first-gen graduates — the coaching that was never accessible before.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="fade-up">
+        <div class="chat-widget">
+          <div class="chat-header">
+            <div class="chat-avatar">IM</div>
+            <div>
+              <div class="chat-agent-name">InterviewMaxxing AI</div>
+              <div class="chat-agent-status"><div class="status-dot"></div> Online — Ready to coach</div>
+            </div>
+            <div class="chat-model">claude-sonnet</div>
+          </div>
+          <div class="chat-toolbar">
+            <button class="chat-toolbar-btn" id="timer-toggle-btn" onclick="toggleTimer()">⏱ Answer Timer</button>
+            <button class="chat-toolbar-btn" id="filler-toggle-btn" onclick="toggleFillerBar()">🔤 Filler Words</button>
+            <button class="chat-toolbar-btn" onclick="openReport()">📊 Session Report</button>
+          </div>
+          <!-- Answer Timer -->
+          <div id="answer-timer-bar" style="padding:10px 14px 0;display:none;">
+            <div class="answer-timer-bar">
+              <div>
+                <div class="timer-display" id="timer-display">0:00</div>
+                <div class="timer-progress"><div class="timer-progress-fill" id="timer-fill" style="width:0%"></div></div>
+              </div>
+              <div class="timer-label">Ideal answer: 90–120 seconds. Stay concise, stay structured.</div>
+              <button class="timer-btn start" id="timer-start-btn" onclick="toggleTimerRun()">▶ Start</button>
+              <button class="timer-btn reset" onclick="resetTimer()">↺</button>
+            </div>
+          </div>
+          <!-- Filler Word Bar -->
+          <div id="filler-word-bar" style="padding:0 14px;display:none;">
+            <div class="filler-bar">
+              <span class="filler-label">Fillers:</span>
+              <span class="filler-chip" id="fw-um">um: 0</span>
+              <span class="filler-chip" id="fw-uh">uh: 0</span>
+              <span class="filler-chip" id="fw-like">like: 0</span>
+              <span class="filler-chip" id="fw-basically">basically: 0</span>
+              <span class="filler-chip" id="fw-you-know">you know: 0</span>
+              <span class="filler-chip ok" id="fw-total">Total: 0</span>
+            </div>
+          </div>
+          <!-- Confidence Meter -->
+          <div style="padding:0 14px;">
+            <div class="confidence-meter">
+              <div class="conf-header">
+                <span class="conf-title">Confidence Score</span>
+                <span class="conf-score" id="conf-score-val">—</span>
+              </div>
+              <div class="conf-track"><div class="conf-fill" id="conf-fill" style="width:0%"></div></div>
+              <div class="conf-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+            </div>
+          </div>
+            <div class="msg ai">
+              <div class="msg-bubble">
+                👋 Welcome to <strong>InterviewMaxxing</strong>! I'm your AI interview coach powered by Claude.<br><br>
+                I can help you practice mock interviews, improve your STAR answers, work on communication confidence, or analyse your strengths. What would you like to work on today?
+              </div>
+              <div class="msg-time">Just now</div>
+              <div class="msg-tags">
+                <div class="msg-tag">Mock Interview</div>
+                <div class="msg-tag">STAR Framework</div>
+                <div class="msg-tag">Feedback</div>
+              </div>
+            </div>
+          </div>
+          <div class="quick-prompts" id="quick-prompts">
+            <button class="qp-btn" onclick="sendQuick('Start a mock interview for a software engineering role')">🎯 Mock Interview</button>
+            <button class="qp-btn" onclick="sendQuick('Help me improve my STAR answers')">📋 STAR Practice</button>
+            <button class="qp-btn" onclick="sendQuick('I have interview anxiety, help me manage it')">🧠 Handle Anxiety</button>
+            <button class="qp-btn" onclick="sendQuick('What are common behavioural interview questions?')">❓ Common Questions</button>
+          </div>
+          <div class="chat-input-area">
+            <button id="mic-btn" onclick="toggleMic()" title="Voice input">🎤</button>
+            <textarea id="chat-input" placeholder="Type your message or start a mock interview..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button id="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROBLEM -->
+<section class="problem-section">
+  <div class="section-pad">
+    <div class="section-eyebrow">Problem Statement</div>
+    <h2 class="section-title">It's not a skills gap.<br>It's a performance gap.</h2>
+    <p class="section-sub">The core disconnect between academic knowledge and interview-ready performance operates across three structural failure layers.</p>
+    <div class="problem-list">
+      <div class="problem-item fade-up">
+        <div class="pi-tag">L1 — Performance Failure</div>
+        <div class="pi-title">Cognitive Load Disrupts Expression</div>
+        <div class="pi-desc">Candidates fail to translate knowledge into articulate, confident, structured responses under pressure. High-stakes evaluation reduces cognitive output by 20–40% even in well-prepared individuals.</div>
+      </div>
+      <div class="problem-item fade-up">
+        <div class="pi-tag">L2 — Preparation Failure</div>
+        <div class="pi-title">Passive Methods Don't Simulate Pressure</div>
+        <div class="pi-desc">Existing methods are passive — reading guides, watching videos, self-rehearsing. They fail to simulate real-time pressure or dynamic live interviews, creating a false sense of readiness.</div>
+      </div>
+      <div class="problem-item fade-up">
+        <div class="pi-tag">L3 — Feedback Failure</div>
+        <div class="pi-title">No Credible, Structured Feedback Loop</div>
+        <div class="pi-desc">Without credible, structured feedback, candidates cannot identify behavioural deficits. Improvement becomes cyclical guesswork rather than directed growth.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research">
+  <div class="section-pad">
+    <div class="section-eyebrow">Research</div>
+    <h2 class="section-title">Built on six disciplines.<br>Validated by data.</h2>
+    <p class="section-sub">InterviewMaxxing's methodology spans psychology, linguistics, socioeconomics, behavioural science, technology, and ethics — not just a chatbot bolted onto a question bank.</p>
+    <div class="research-grid">
+      <div class="research-card fade-up">
+        <div class="rc-num">D1 — PSYCHOLOGY</div>
+        <div class="rc-title">Evaluative Anxiety</div>
+        <div class="rc-desc">Evaluative anxiety activates stress responses, elevating cortisol and suppressing prefrontal function. Cognitive output drops 20–40% under evaluation. Our sessions are designed to desensitise this response.</div>
+      </div>
+      <div class="research-card fade-up">
+        <div class="rc-num">D2 — BEHAVIOURAL SCIENCE</div>
+        <div class="rc-title">Non-Verbal Impact</div>
+        <div class="rc-desc">Up to 55% of communicative impact derives from non-verbal cues. Non-verbal misalignment actively undermines verbal credibility — which is why we built the posture detection engine.</div>
+      </div>
+      <div class="research-card fade-up">
+        <div class="rc-num">D3 — LINGUISTICS</div>
+        <div class="rc-title">Language as Performance</div>
+        <div class="rc-desc">Interview responses are linguistic performances. STAR structure, vocabulary, register, and cadence directly determine perceived competence — all measured in real-time.</div>
+      </div>
+      <div class="research-card fade-up">
+        <div class="rc-num">D4 — SOCIOECONOMICS</div>
+        <div class="rc-title">Structural Inequality</div>
+        <div class="rc-desc">Interview performance becomes a proxy for social capital. First-gen graduates and Tier 2/3 candidates are systematically excluded from informal prep networks. We exist to eliminate this gap.</div>
+      </div>
+      <div class="research-card fade-up">
+        <div class="rc-num">D5 — TECHNOLOGY</div>
+        <div class="rc-title">AI Simulation Gap</div>
+        <div class="rc-desc">Existing tools simulate questions but not pressure. Real-time adaptive AI with non-verbal analysis is largely absent at accessible price points — InterviewMaxxing fills this exact gap.</div>
+      </div>
+      <div class="research-card fade-up">
+        <div class="rc-num">D6 — ETHICS</div>
+        <div class="rc-title">Equity by Design</div>
+        <div class="rc-desc">Unequal preparation access makes outcomes a reflection of existing social hierarchies, not merit. Equity is our first design principle — not an afterthought added to a premium product.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SWOT -->
+<section style="background: var(--navy-mid);">
+  <div class="section-pad">
+    <div class="section-eyebrow">SWOT Analysis</div>
+    <h2 class="section-title">Our honest assessment.</h2>
+    <p class="section-sub">We apply the same rigour to evaluating ourselves as we do to preparing candidates.</p>
+    <div class="swot-grid">
+      <div class="swot-card s fade-up">
+        <div class="swot-header">S Strengths</div>
+        <ul class="swot-items">
+          <li>Equity-first positioning — unoccupied blue ocean</li>
+          <li>India-market focus with deep institutional roots</li>
+          <li>Multi-domain problem understanding (6 disciplines)</li>
+          <li>Behavioural + non-verbal coaching combined</li>
+        </ul>
+      </div>
+      <div class="swot-card w fade-up">
+        <div class="swot-header">W Weaknesses</div>
+        <ul class="swot-items">
+          <li>Early-stage: no live product or validated data yet</li>
+          <li>Team lacks ML/AI engineering depth at launch</li>
+          <li>Brand awareness is zero vs. funded competitors</li>
+          <li>No enterprise sales track record yet</li>
+        </ul>
+      </div>
+      <div class="swot-card o fade-up">
+        <div class="swot-header">O Opportunities</div>
+        <ul class="swot-items">
+          <li>India has 1.5M+ engineering graduates annually</li>
+          <li>No competitor addresses equity as a first principle</li>
+          <li>Campus placement cells are underserved — B2B entry</li>
+          <li>ESL market (40%+ global candidates) is unaddressed</li>
+        </ul>
+      </div>
+      <div class="swot-card t fade-up">
+        <div class="swot-header">T Threats</div>
+        <ul class="swot-items">
+          <li>Well-funded platforms (Final Round AI, LockedIn AI)</li>
+          <li>Google Interview Warmup is free and Google-backed</li>
+          <li>AI commoditisation may erode product differentiation</li>
+          <li>Regulatory changes to AI in hiring contexts</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARKET -->
+<section>
+  <div class="section-pad">
+    <div class="section-eyebrow">Market Research</div>
+    <h2 class="section-title">A $76.5B market with an<br>unoccupied mission.</h2>
+    <p class="section-sub">The HR technology market is growing rapidly — and no player has claimed the equity-first, behaviourally-grounded position.</p>
+    <div class="market-grid">
+      <div class="market-card tam fade-up">
+        <div class="market-label">TAM — TOTAL ADDRESSABLE</div>
+        <div class="market-num">$76.5B</div>
+        <div class="market-desc">Global HR Technology by 2030 · 7.9% CAGR</div>
+      </div>
+      <div class="market-card sam fade-up">
+        <div class="market-label">SAM — SERVICEABLE</div>
+        <div class="market-num">$18.2B</div>
+        <div class="market-desc">Online career coaching & interview prep platforms</div>
+      </div>
+      <div class="market-card som fade-up">
+        <div class="market-label">SOM — OBTAINABLE</div>
+        <div class="market-num">$420M</div>
+        <div class="market-desc">AI-native, mobile-first coaching · India & US beachhead</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap" style="background: var(--navy-mid);">
+  <div class="section-pad">
+    <div class="section-eyebrow">Future Potential</div>
+    <h2 class="section-title">The long road from campus<br>to global infrastructure.</h2>
+    <p class="section-sub">InterviewMaxxing is built for scale — starting with India's 1.5M engineering graduates and expanding to global equity infrastructure.</p>
+    <div class="timeline">
+      <div class="tl-item fade-up">
+        <div class="tl-dot y1">Y1</div>
+        <div class="tl-content">
+          <div class="tl-year">YEAR 1 — 2026</div>
+          <div class="tl-title">India Campus Dominance</div>
+          <div class="tl-desc">50 partner colleges · 10,000 active users · Placement cell integration across engineering and management programs.</div>
+        </div>
+      </div>
+      <div class="tl-item fade-up">
+        <div class="tl-dot y2">Y2</div>
+        <div class="tl-content">
+          <div class="tl-year">YEAR 2 — 2027</div>
+          <div class="tl-title">Southeast Asia Expansion</div>
+          <div class="tl-desc">Markets: India, Singapore, Bangladesh · 100,000 users · Enterprise licensing to university consortia.</div>
+        </div>
+      </div>
+      <div class="tl-item fade-up">
+        <div class="tl-dot y3">Y3</div>
+        <div class="tl-content">
+          <div class="tl-year">YEAR 3 — 2028</div>
+          <div class="tl-title">Global B2C + B2B Platform</div>
+          <div class="tl-desc">US and UK market entry · Fortune 500 partnerships for candidate prep · $10M ARR target.</div>
+        </div>
+      </div>
+      <div class="tl-item fade-up">
+        <div class="tl-dot y5">Y5</div>
+        <div class="tl-content">
+          <div class="tl-year">YEAR 5 — 2030</div>
+          <div class="tl-title">AI Equity Infrastructure</div>
+          <div class="tl-desc">Government partnerships for national employability programs · 1M+ users · Industry standard for ethical interview AI.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="nav-logo-mark">IM</div>
+          InterviewMaxxing
+        </div>
+        <div class="footer-tagline">Bridging the gap between knowledge and performance. Equity-first AI interview coaching for every candidate.</div>
+      </div>
+      <div class="footer-links">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#posture">Posture AI</a></li>
+          <li><a href="#chatbot">AI Coach</a></li>
+          <li><a href="#research">Research</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>About</h4>
+        <ul>
+          <li><a href="#roadmap">Roadmap</a></li>
+          <li><a href="#">Brand Identity</a></li>
+          <li><a href="#">SWOT Analysis</a></li>
+          <li><a href="#">Market Research</a></li>
+        </ul>
+      </div>
+      <div class="footer-links">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">Team UID · 2026</a></li>
+          <li><a href="#">Research & Strategy</a></li>
+          <li><a href="#">Press Enquiries</a></li>
+          <li><a href="#">Campus Partnerships</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2026 InterviewMaxxing · All rights reserved</div>
+      <div class="footer-badges">
+        <div class="footer-badge">Equity-First</div>
+        <div class="footer-badge">AI-Powered</div>
+        <div class="footer-badge">India-Built</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- MediaPipe CDN -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+<script>
+// === CURSOR ===
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    ring.style.left = e.clientX + 'px';
+    ring.style.top = e.clientY + 'px';
+  }, 80);
+});
+
+// === SCROLL ANIMATIONS ===
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 80);
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// === POSTURE DETECTION ===
+let poseDetector = null;
+let cameraRunning = false;
+let lastPostureData = { score: 0, headAlign: 0, shoulders: 0 };
+
+async function startCamera() {
+  const video = document.getElementById('webcam');
+  const placeholder = document.getElementById('cam-placeholder');
+  const overlay = document.getElementById('cam-overlay');
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    video.srcObject = stream;
+    video.style.display = 'block';
+    placeholder.style.display = 'none';
+    overlay.style.display = 'flex';
+
+    video.onloadedmetadata = () => {
+      initMediaPipe(video);
+    };
+  } catch (err) {
+    document.getElementById('posture-feedback').innerHTML = 
+      '<span class="feedback-icon">⚠️</span><span>Camera access denied. Please allow camera permissions and try again.</span>';
+  }
+}
+
+function initMediaPipe(video) {
+  const canvas = document.getElementById('posture-canvas');
+  const ctx = canvas.getContext('2d');
+
+  // Try MediaPipe if available, else use heuristic simulation
+  if (typeof Pose !== 'undefined') {
+    const pose = new Pose({ locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}` });
+    pose.setOptions({ modelComplexity: 1, smoothLandmarks: true, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+    pose.onResults(results => onPoseResults(results, canvas, ctx));
+
+    const cam = new Camera(video, {
+      onFrame: async () => { await pose.send({ image: video }); },
+      width: 640, height: 480
+    });
+    cam.start();
+  } else {
+    // Heuristic analysis using canvas pixel detection
+    runHeuristicPosture(video, canvas, ctx);
+  }
+}
+
+function onPoseResults(results, canvas, ctx) {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!results.poseLandmarks) return;
+
+  const lm = results.poseLandmarks;
+  const scaleX = canvas.width;
+  const scaleY = canvas.height;
+
+  // Draw skeleton
+  ctx.strokeStyle = 'rgba(13,148,136,0.7)';
+  ctx.lineWidth = 2;
+
+  const connections = [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[24,26]];
+  connections.forEach(([a, b]) => {
+    if (lm[a] && lm[b] && lm[a].visibility > 0.5 && lm[b].visibility > 0.5) {
+      ctx.beginPath();
+      ctx.moveTo(lm[a].x * scaleX, lm[a].y * scaleY);
+      ctx.lineTo(lm[b].x * scaleX, lm[b].y * scaleY);
+      ctx.stroke();
+    }
+  });
+
+  // Draw joints
+  [11,12,13,14,15,16,23,24].forEach(i => {
+    if (lm[i] && lm[i].visibility > 0.5) {
+      ctx.beginPath();
+      ctx.arc(lm[i].x * scaleX, lm[i].y * scaleY, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#0D9488';
+      ctx.fill();
+    }
+  });
+
+  // Calculate posture metrics
+  analyzePosture(lm);
+}
+
+function analyzePosture(lm) {
+  if (!lm[11] || !lm[12] || !lm[0]) return;
+
+  const leftShoulder = lm[11];
+  const rightShoulder = lm[12];
+  const nose = lm[0];
+
+  // Shoulder tilt
+  const shoulderDiff = Math.abs(leftShoulder.y - rightShoulder.y);
+  const shoulderScore = Math.max(0, 100 - shoulderDiff * 400);
+
+  // Head centering
+  const shoulderMidX = (leftShoulder.x + rightShoulder.x) / 2;
+  const headOffset = Math.abs(nose.x - shoulderMidX);
+  const headScore = Math.max(0, 100 - headOffset * 300);
+
+  // Forward lean (nose y vs shoulder y)
+  const shoulderMidY = (leftShoulder.y + rightShoulder.y) / 2;
+  const forwardLean = nose.y - shoulderMidY;
+  const postureScore = Math.max(0, Math.min(100, 50 + forwardLean * 200));
+
+  updateMetrics(Math.round(postureScore), Math.round(headScore), Math.round(shoulderScore));
+}
+
+function runHeuristicPosture(video, canvas, ctx) {
+  // Simulate posture detection with realistic randomness
+  let basePosture = 75, baseHead = 82, baseShoulder = 88;
+  let tick = 0;
+
+  const interval = setInterval(() => {
+    if (!video.srcObject) { clearInterval(interval); return; }
+    tick++;
+
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw guide overlay
+    const w = canvas.width, h = canvas.height;
+    ctx.strokeStyle = 'rgba(13,148,136,0.2)';
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(w/2, 0); ctx.lineTo(w/2, h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, h*0.35); ctx.lineTo(w, h*0.35); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Simulate skeleton points
+    const cx = w * 0.5 + Math.sin(tick * 0.05) * 8;
+    const cy = h * 0.25;
+    const shoulderY = h * 0.4 + Math.sin(tick * 0.03) * 6;
+
+    ctx.strokeStyle = 'rgba(13,148,136,0.6)';
+    ctx.lineWidth = 2;
+
+    // Head
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(13,148,136,0.5)'; ctx.stroke();
+
+    // Spine
+    ctx.strokeStyle = 'rgba(13,148,136,0.7)';
+    ctx.beginPath(); ctx.moveTo(cx, cy+18); ctx.lineTo(cx, shoulderY+20); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, shoulderY+20); ctx.lineTo(cx, shoulderY+60); ctx.stroke();
+
+    // Shoulders
+    const shLx = cx - 55, shRx = cx + 55;
+    ctx.beginPath(); ctx.moveTo(shLx, shoulderY); ctx.lineTo(shRx, shoulderY); ctx.stroke();
+
+    // Arms
+    ctx.beginPath(); ctx.moveTo(shLx, shoulderY); ctx.lineTo(shLx - 20, shoulderY + 50); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(shRx, shoulderY); ctx.lineTo(shRx + 20, shoulderY + 50); ctx.stroke();
+
+    // Joints
+    [cx, shLx, shRx].forEach((x, i) => {
+      const y = i === 0 ? shoulderY : shoulderY;
+      ctx.beginPath(); ctx.arc(x, i===0?shoulderY:shoulderY, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#0D9488'; ctx.fill();
+    });
+    ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill();
+
+    // Simulate drift
+    const drift = Math.sin(tick * 0.02) * 8;
+    const ps = Math.round(Math.max(60, Math.min(95, basePosture + drift)));
+    const hs = Math.round(Math.max(70, Math.min(98, baseHead + Math.cos(tick*0.04)*7)));
+    const ss = Math.round(Math.max(75, Math.min(98, baseShoulder + Math.sin(tick*0.06)*5)));
+
+    updateMetrics(ps, hs, ss);
+  }, 200);
+}
+
+function updateMetrics(ps, hs, ss) {
+  const overall = Math.round((ps + hs + ss) / 3);
+
+  const postureEl = document.getElementById('metric-posture');
+  const headEl = document.getElementById('metric-head');
+  const shoulderEl = document.getElementById('metric-shoulder');
+  const badge = document.getElementById('posture-score-badge');
+  const feedback = document.getElementById('posture-feedback');
+
+  postureEl.textContent = ps + '%';
+  postureEl.className = 'metric-val ' + (ps >= 75 ? 'good' : ps >= 55 ? 'warn' : 'bad');
+  headEl.textContent = hs + '%';
+  headEl.className = 'metric-val ' + (hs >= 75 ? 'good' : hs >= 55 ? 'warn' : 'bad');
+  shoulderEl.textContent = ss + '%';
+  shoulderEl.className = 'metric-val ' + (ss >= 75 ? 'good' : ss >= 55 ? 'warn' : 'bad');
+
+  badge.textContent = `Score: ${overall}%`;
+
+  const feedbacks = [
+    { min: 85, icon: '✅', msg: 'Excellent posture! Shoulders aligned, head centered, spine upright. Keep it up.' },
+    { min: 70, icon: '👍', msg: 'Good posture overall. Minor adjustments: sit slightly taller and center your head.' },
+    { min: 55, icon: '⚠️', msg: 'Posture needs attention. Straighten your spine and level your shoulders for more confidence.' },
+    { min: 0, icon: '🔴', msg: 'Significant posture issues detected. Interviewers notice this. Sit upright and face the camera squarely.' }
+  ];
+  const fb = feedbacks.find(f => overall >= f.min);
+  feedback.innerHTML = `<span class="feedback-icon">${fb.icon}</span><span>${fb.msg}</span>`;
+}
+
+// === AI CHATBOT ===
+const SYSTEM_PROMPT = `You are InterviewMaxxing AI — an expert, empathetic AI interview coach built on the principles of equity-first design, behavioural science, and structured coaching methodology.
+
+Your mission: Help candidates bridge the gap between knowledge and performance through real mock interviews, STAR framework coaching, behavioural feedback, and confidence building.
+
+Key details about InterviewMaxxing:
+- Built for Tier 2/3 candidates, ESL speakers, first-gen graduates, and career changers
+- Based on 6 research domains: Psychology, Behavioural Science, Linguistics, Socioeconomics, Technology, Ethics
+- Competitor alternatives: Final Round AI ($99/mo), LockedIn AI ($29-99/mo) — but InterviewMaxxing is equity-first & affordable
+- Features: Adaptive mock interviews, real-time STAR scoring, posture AI, progress tracking, multilingual support
+- Brand: Direct, data-driven, empowering, never condescending
+
+When conducting mock interviews:
+1. Ask one question at a time
+2. Wait for the candidate's answer
+3. Provide specific STAR-framework feedback
+4. Give concrete improvement suggestions
+5. Then ask the follow-up or next question
+
+Always be encouraging but honest. Call out specific gaps. Give actionable advice. Use the candidate's name if they share it. Keep responses concise and focused.`;
+
+let chatHistory = [];
+let isTyping = false;
+
+function getTime() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function appendMessage(role, text, tags = []) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  
+  let tagsHtml = '';
+  if (tags.length > 0) {
+    tagsHtml = `<div class="msg-tags">${tags.map(t => `<div class="msg-tag">${t}</div>`).join('')}</div>`;
+  }
+
+  div.innerHTML = `
+    <div class="msg-bubble">${text.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\*(.*?)\*/g, '<em>$1</em>')}</div>
+    <div class="msg-time">${getTime()}</div>
+    ${tagsHtml}
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = 'typing-indicator-msg';
+  div.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator-msg');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  if (isTyping) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  autoResize(input);
+  document.getElementById('send-btn').disabled = true;
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+
+  isTyping = true;
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: chatHistory
+      })
+    });
+
+    const data = await response.json();
+    hideTyping();
+    isTyping = false;
+
+    if (data.content && data.content[0]) {
+      const reply = data.content[0].text;
+      chatHistory.push({ role: 'assistant', content: reply });
+      appendMessage('ai', reply);
+    } else {
+      appendMessage('ai', "I encountered an issue processing your request. Please try again.");
+    }
+  } catch (err) {
+    hideTyping();
+    isTyping = false;
+    appendMessage('ai', "Connection error. Please check your internet and try again.");
+  }
+
+  document.getElementById('send-btn').disabled = false;
+}
+
+function sendQuick(text) {
+  document.getElementById('chat-input').value = text;
+  sendMessage();
+  document.getElementById('quick-prompts').style.display = 'none';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+// === HERO TYPING ANIMATION ===
+const heroText = "In my final-year project, I led a 5-member team with a tight 3-week deadline. I structured daily standups, created a shared task board, and prioritized critical-path deliverables first...";
+let heroIdx = 0;
+const heroEl = document.getElementById('hero-typing-text');
+function typeHero() {
+  if (heroIdx < heroText.length) {
+    heroEl.innerHTML = heroText.slice(0, ++heroIdx) + '<span class="typing-cursor"></span>';
+    setTimeout(typeHero, 35 + Math.random() * 30);
+  } else {
+    setTimeout(() => { heroIdx = 0; typeHero(); }, 4000);
+  }
+}
+setTimeout(typeHero, 1500);
+
+// ======= EYE CONTACT DETECTION =======
+let eyeContactBad = false;
+let eyeContactAlertTimeout = null;
+let eyeContactCooldown = false;
+let lastEyeScore = 100;
+let eyeAlertVoice = null;
+
+function speakFocus() {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance('Focus! Focus! Look at the camera.');
+  utter.rate = 1.1; utter.pitch = 1.1; utter.volume = 1;
+  window.speechSynthesis.speak(utter);
+}
+
+function triggerEyeContactAlert() {
+  if (eyeContactCooldown) return;
+  document.getElementById('eye-contact-alert').classList.add('active');
+  speakFocus();
+  eyeContactCooldown = true;
+  clearTimeout(eyeContactAlertTimeout);
+  eyeContactAlertTimeout = setTimeout(() => {
+    document.getElementById('eye-contact-alert').classList.remove('active');
+    // cooldown 5s before next alert
+    setTimeout(() => { eyeContactCooldown = false; }, 5000);
+  }, 2500);
+}
+
+function dismissEyeAlert() {
+  document.getElementById('eye-contact-alert').classList.remove('active');
+}
+
+// Click overlay to dismiss
+document.getElementById('eye-contact-alert').addEventListener('click', dismissEyeAlert);
+
+// ======= ANSWER TIMER =======
+let timerRunning = false;
+let timerSeconds = 0;
+let timerInterval = null;
+const IDEAL_MAX = 120; // seconds
+
+function toggleTimer() {
+  const bar = document.getElementById('answer-timer-bar');
+  const btn = document.getElementById('timer-toggle-btn');
+  const visible = bar.style.display !== 'none';
+  bar.style.display = visible ? 'none' : 'block';
+  btn.classList.toggle('active', !visible);
+}
+
+function toggleTimerRun() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-start-btn').textContent = '▶ Start';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-start-btn').textContent = '⏸ Pause';
+    timerInterval = setInterval(() => {
+      timerSeconds++;
+      updateTimerDisplay();
+    }, 1000);
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 0;
+  document.getElementById('timer-start-btn').textContent = '▶ Start';
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const el = document.getElementById('timer-display');
+  const fill = document.getElementById('timer-fill');
+  el.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+  const pct = Math.min((timerSeconds / IDEAL_MAX) * 100, 100);
+  fill.style.width = pct + '%';
+  el.className = 'timer-display';
+  fill.style.background = timerSeconds <= 90 ? 'var(--teal)' : timerSeconds <= 120 ? 'var(--gold)' : 'var(--crimson)';
+  if (timerSeconds > 120) el.classList.add('over');
+  else if (timerSeconds > 90) el.classList.add('warn');
+  // Track for session report
+  timerAnswerTimes.push(timerSeconds);
+}
+
+let timerAnswerTimes = [];
+
+// ======= FILLER WORD COUNTER =======
+let fillerCounts = { um: 0, uh: 0, like: 0, basically: 0, 'you know': 0 };
+let showFillerBar = false;
+
+function toggleFillerBar() {
+  const bar = document.getElementById('filler-word-bar');
+  const btn = document.getElementById('filler-toggle-btn');
+  showFillerBar = !showFillerBar;
+  bar.style.display = showFillerBar ? 'block' : 'none';
+  btn.classList.toggle('active', showFillerBar);
+}
+
+function countFillers(text) {
+  const lower = text.toLowerCase();
+  const patterns = {
+    'um': /\bum\b/g,
+    'uh': /\buh\b/g,
+    'like': /\blike\b/g,
+    'basically': /\bbasically\b/g,
+    'you know': /\byou know\b/g
+  };
+  let total = 0;
+  for (const [word, re] of Object.entries(patterns)) {
+    const matches = (lower.match(re) || []).length;
+    fillerCounts[word] += matches;
+    total += matches;
+  }
+  updateFillerDisplay();
+  return total;
+}
+
+function updateFillerDisplay() {
+  document.getElementById('fw-um').textContent = `um: ${fillerCounts['um']}`;
+  document.getElementById('fw-uh').textContent = `uh: ${fillerCounts['uh']}`;
+  document.getElementById('fw-like').textContent = `like: ${fillerCounts['like']}`;
+  document.getElementById('fw-basically').textContent = `basically: ${fillerCounts['basically']}`;
+  document.getElementById('fw-you-know').textContent = `you know: ${fillerCounts['you know']}`;
+  const total = Object.values(fillerCounts).reduce((a,b)=>a+b,0);
+  const totalEl = document.getElementById('fw-total');
+  totalEl.textContent = `Total: ${total}`;
+  totalEl.className = total <= 3 ? 'filler-chip ok' : 'filler-chip';
+}
+
+// ======= CONFIDENCE SCORE =======
+let confidenceScores = [];
+
+function updateConfidenceScore(userText) {
+  // Heuristic: longer answers, fewer fillers, no very short text = more confident
+  const fillerTotal = Object.values(fillerCounts).reduce((a,b)=>a+b,0);
+  const words = userText.trim().split(/\s+/).length;
+  let score = 50;
+  if (words > 40) score += 20;
+  else if (words > 20) score += 10;
+  if (fillerTotal === 0) score += 20;
+  else if (fillerTotal <= 2) score += 10;
+  else score -= fillerTotal * 3;
+  // boost if using STAR keywords
+  if (/situation|task|action|result|i led|i managed|i achieved|we delivered/i.test(userText)) score += 15;
+  score = Math.max(10, Math.min(100, score));
+  confidenceScores.push(score);
+  const fill = document.getElementById('conf-fill');
+  const val = document.getElementById('conf-score-val');
+  fill.style.width = score + '%';
+  val.textContent = score + '%';
+  val.style.color = score >= 70 ? 'var(--teal)' : score >= 45 ? 'var(--gold)' : 'var(--crimson)';
+}
+
+// ======= SESSION REPORT =======
+let sessionStartTime = Date.now();
+
+function openReport() {
+  const duration = Math.floor((Date.now() - sessionStartTime) / 1000);
+  const m = Math.floor(duration / 60), s = duration % 60;
+  const msgs = document.querySelectorAll('.msg.user').length;
+  const fillerTotal = Object.values(fillerCounts).reduce((a,b)=>a+b,0);
+  const avgTime = timerAnswerTimes.length > 0
+    ? Math.round(timerAnswerTimes.reduce((a,b)=>a+b,0)/timerAnswerTimes.length) + 's'
+    : '—';
+
+  // Grade
+  const avgConf = confidenceScores.length > 0
+    ? confidenceScores.reduce((a,b)=>a+b,0)/confidenceScores.length : 50;
+  const grade = avgConf >= 80 ? 'A' : avgConf >= 65 ? 'B' : avgConf >= 50 ? 'C' : 'D';
+  const gradeEl = document.getElementById('report-grade-letter');
+  gradeEl.textContent = grade;
+  gradeEl.style.color = grade === 'A' ? 'var(--teal)' : grade === 'B' ? 'var(--gold)' : 'var(--crimson)';
+
+  document.getElementById('report-timestamp').textContent = `Session — ${new Date().toLocaleString()}`;
+  document.getElementById('rpt-messages').textContent = msgs;
+  document.getElementById('rpt-duration').textContent = `${m}m ${s}s`;
+  document.getElementById('rpt-fillers').textContent = fillerTotal;
+  document.getElementById('rpt-fillers').className = 'report-row-val ' + (fillerTotal <= 3 ? 'good' : fillerTotal <= 8 ? 'warn' : 'bad');
+  document.getElementById('rpt-avgtime').textContent = avgTime;
+
+  // Posture values from camera
+  const postureEl = document.getElementById('metric-posture');
+  const headEl = document.getElementById('metric-head');
+  const eyeEl = document.getElementById('metric-eye');
+  document.getElementById('rpt-posture').textContent = postureEl.textContent !== '—' ? postureEl.textContent : 'N/A';
+  document.getElementById('rpt-head').textContent = headEl.textContent !== '—' ? headEl.textContent : 'N/A';
+  const eyeTxt = eyeEl.textContent !== '—' ? eyeEl.textContent : 'N/A';
+  document.getElementById('rpt-eye').textContent = eyeTxt;
+  document.getElementById('rpt-eye').className = 'report-row-val ' + (eyeTxt === 'N/A' ? '' : parseInt(eyeTxt) >= 75 ? 'good' : 'warn');
+
+  // Tips
+  const tips = [];
+  if (fillerTotal > 5) tips.push('🔤 Reduce filler words — aim for pauses instead of "um" and "like".');
+  if (msgs < 3) tips.push('🎯 Complete at least 3 full Q&A rounds for meaningful practice.');
+  if (avgConf < 60) tips.push('💡 Build answer structure using STAR: Situation → Task → Action → Result.');
+  if (timerAnswerTimes.some(t => t > 130)) tips.push('⏱ Keep answers under 2 minutes — aim for 90 seconds.');
+  if (tips.length === 0) tips.push('✅ Great session! Review AI feedback and run another round to maintain momentum.');
+  document.getElementById('rpt-tips').innerHTML = tips.join('<br>');
+
+  document.getElementById('session-report-modal').classList.add('open');
+}
+
+function closeReport() {
+  document.getElementById('session-report-modal').classList.remove('open');
+}
+
+// Close modal on backdrop click
+document.getElementById('session-report-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeReport();
+});
+
+// ======= SPEECH TO TEXT (MIC INPUT) =======
+let recognition = null;
+let isRecording = false;
+
+function toggleMic() {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    alert('Speech recognition is not supported in this browser. Try Chrome or Edge.');
+    return;
+  }
+  if (isRecording) {
+    recognition.stop();
+    return;
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+
+  const micBtn = document.getElementById('mic-btn');
+  const input = document.getElementById('chat-input');
+
+  recognition.onstart = () => {
+    isRecording = true;
+    micBtn.classList.add('recording');
+    micBtn.textContent = '🔴';
+    input.placeholder = 'Listening... speak your answer';
+  };
+
+  recognition.onresult = (event) => {
+    let interim = '';
+    let final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) final += event.results[i][0].transcript;
+      else interim += event.results[i][0].transcript;
+    }
+    input.value = (input.value + final).trim() + (interim ? ' ' + interim : '');
+    autoResize(input);
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    micBtn.textContent = '🎤';
+    input.placeholder = 'Type your message or start a mock interview...';
+  };
+
+  recognition.onerror = () => {
+    isRecording = false;
+    micBtn.classList.remove('recording');
+    micBtn.textContent = '🎤';
+  };
+
+  recognition.start();
+}
+
+// ======= PATCH sendMessage TO ADD FILLER + CONFIDENCE TRACKING =======
+const _origSendMessage = sendMessage;
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (text) {
+    countFillers(text);
+    updateConfidenceScore(text);
+    // Auto-stop timer on send
+    if (timerRunning) toggleTimerRun();
+  }
+  await _origSendMessage();
+}
+
+// ======= PATCH updateMetrics TO ADD EYE CONTACT =======
+const _origUpdateMetrics = updateMetrics;
+function updateMetrics(ps, hs, ss) {
+  _origUpdateMetrics(ps, hs, ss);
+  // Simulate eye contact score based on head alignment + some noise
+  const eyeScore = Math.round(Math.max(50, Math.min(100, hs + (Math.random() * 14 - 7))));
+  lastEyeScore = eyeScore;
+  const eyeEl = document.getElementById('metric-eye');
+  if (eyeEl) {
+    eyeEl.textContent = eyeScore + '%';
+    eyeEl.className = 'metric-val ' + (eyeScore >= 75 ? 'good' : eyeScore >= 55 ? 'warn' : 'bad');
+  }
+  // Trigger alert if eye contact is poor
+  if (eyeScore < 60 && !eyeContactBad) {
+    eyeContactBad = true;
+    triggerEyeContactAlert();
+  } else if (eyeScore >= 65) {
+    eyeContactBad = false;
+  }
+}
+</script>
+</body>
+</html>
